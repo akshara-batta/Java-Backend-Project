@@ -12,4 +12,6 @@ public interface UserService {
     public Authority createAuthority(int userId, String name, String email, String passwordHash);
 
     public Authority getAuthorityById(int userId);
+
+    public boolean resetPassword(String newPasswordHash, int userId,  String oldPasswordHash);
 }

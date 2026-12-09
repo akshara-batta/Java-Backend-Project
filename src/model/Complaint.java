@@ -8,14 +8,16 @@ public class Complaint {
     private ComplaintSubcategory subcategory;
     private ComplaintStatus status;
     private String description;
+    private String location;
     private int authorityId;
 
-    public Complaint(int complaintId, int studentId, ComplaintCategory category,ComplaintSubcategory subcategory, String description){
+    public Complaint(int complaintId, int studentId, ComplaintCategory category,ComplaintSubcategory subcategory, String description, String location){
         this.complaintId = complaintId;
         this.studentId = studentId;
         this.category = category;
         this.subcategory = subcategory;
         this.status = ComplaintStatus.PENDING;
+        this.location = location;
         this.description = description;
         this.authorityId = -1;
     }
@@ -46,6 +48,10 @@ public class Complaint {
 
     public int getAuthorityId(){
         return authorityId;
+    }
+
+    public String getLocation(){
+        return location;
     }
 
     public void setAuthorityId(int authorityId){

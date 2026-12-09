@@ -78,13 +78,13 @@ public class UserServiceImpl implements UserService{
 
                         switch(role){
                             case "STUDENT":
-                                return new Student(id, name, email, passwordHash);
+                                return new Student(id, name, email, password);
 
                             case "ADMIN":
-                                return new Admin(id, name, email, passwordHash);
+                                return new Admin(id, name, email, password);
 
                             case "AUTHORITY" :
-                                return new Authority(id, name, email, passwordHash);
+                                return new Authority(id, name, email, password);
                         }
                     }
                 }
@@ -154,5 +154,34 @@ public class UserServiceImpl implements UserService{
                 throw new RuntimeException(e);
              }
              return null;
+    }
+
+    @Override
+    public boolean resetPassword(String newPassword, int userId, String oldPassword){
+
+        if(newPassword == null || newPassword.trim().isEmpty()){
+            throw new IllegalArgumentException("New password cannot be empty!");
+        }
+        String sql = "Update users set password_hash = ? where user_id = ? and password_hash = ?";
+
+        try(Connection con = DBConnection.getConnection();
+            PreparedStatement ps = con.prepareStatement(sql)){
+                ps.setString(1, newPassword);
+                ps.setInt(2, userId);
+                ps.setString(3, oldPassword);
+
+                int rowsAffected = ps.executeUpdate();
+
+                if(rowsAffected>0){
+                    return true;
+                }
+
+            }
+        catch(SQLException e){
+            throw new RuntimeException(e);
+        }
+
+        return false;
+
     }
 }

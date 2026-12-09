@@ -8,7 +8,7 @@ import java.util.*;
 
 public interface ComplaintService {
     
-    public Complaint submitComplaint(int studentId, ComplaintCategory category, ComplaintSubcategory subcategory, String description);
+    public Complaint submitComplaint(int studentId, ComplaintCategory category, ComplaintSubcategory subcategory, String description, String location);
 
     public ArrayList<Complaint> getStudentComplaints(int studentId);
 

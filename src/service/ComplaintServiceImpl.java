@@ -42,7 +42,7 @@ public class ComplaintServiceImpl implements ComplaintService{
             authorityId = -1;
         }
 
-        Complaint complaint = new Complaint(rs.getInt("complaint_id"), rs.getInt("student_id"), ComplaintCategory.valueOf(rs.getString("category")), ComplaintSubcategory.valueOf(rs.getString("subcategory")), rs.getString("description"));
+        Complaint complaint = new Complaint(rs.getInt("complaint_id"), rs.getInt("student_id"), ComplaintCategory.valueOf(rs.getString("category")), ComplaintSubcategory.valueOf(rs.getString("subcategory")), rs.getString("description"), rs.getString("location"));
 
         complaint.setStatus(ComplaintStatus.valueOf(rs.getString("status")));
 
@@ -58,9 +58,9 @@ public class ComplaintServiceImpl implements ComplaintService{
     }
 
     @Override
-    public Complaint submitComplaint(int studentId, ComplaintCategory category, ComplaintSubcategory subcategory, String description){
+    public Complaint submitComplaint(int studentId, ComplaintCategory category, ComplaintSubcategory subcategory, String description, String location){
 
-        if(category == null || subcategory == null || description == null || description.trim().isEmpty()){
+        if(category == null || subcategory == null || description == null || description.trim().isEmpty() || location == null || location.trim().isEmpty()){
             throw new IllegalArgumentException("Complaint details cannot be empty");
         }
 
@@ -70,9 +70,11 @@ public class ComplaintServiceImpl implements ComplaintService{
 
         int complaintId = getNextComplaintId();
 
-        Complaint complaint = new Complaint(complaintId, studentId, category, subcategory, description);
+        Complaint complaint = new Complaint(complaintId, studentId, category, subcategory, description, location);
 
-        String sql = "insert into complaints values (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "insert into complaints " 
+                     + "(complaint_id, student_id, category, subcategory, status, description, authority_id, location) "
+                     + "values (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try(Connection con = DBConnection.getConnection();
             PreparedStatement ps = con.prepareStatement(sql)){
@@ -84,6 +86,7 @@ public class ComplaintServiceImpl implements ComplaintService{
             ps.setString(5, complaint.getComplaintStatus().name());
             ps.setString(6, complaint.getDescription());
             ps.setNull(7, java.sql.Types.INTEGER); 
+            ps.setString(8, complaint.getLocation());
             
             ps.executeUpdate();
             return complaint;

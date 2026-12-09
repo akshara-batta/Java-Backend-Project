@@ -12,7 +12,7 @@ public class Main {
 
     public static int readInt(Scanner sc) {
         while(true) {
-            if(sc.hasNextInt()) {
+            if(sc.hasNextInt()) { 
                 int value = sc.nextInt();
                 sc.nextLine();
                 return value;
@@ -24,7 +24,7 @@ public class Main {
         }
     }
 
-    public static void studentDashboard(Student student, Scanner sc, ComplaintService complaintService){
+    public static void studentDashboard(Student student, Scanner sc, ComplaintService complaintService, UserService userService){
 
         int choice;
         
@@ -36,7 +36,8 @@ public class Main {
         System.out.println("2. View My Complaints");
         System.out.println("3. Cancel Complaint");
         System.out.println("4. Reopen Complaint");
-        System.out.println("5. Logout");
+        System.out.println("5. Change Password");
+        System.out.println("6. Logout");
 
         System.out.print("Enter your Choice: ");
         choice = readInt(sc);
@@ -107,14 +108,12 @@ public class Main {
             System.out.print("Enter Complaint Description: ");
             String description = sc.nextLine();
 
+            System.out.print("Enter Location (Hostel/Block/Room): ");
+            String location = sc.nextLine();
+
             try{
 
-            Complaint complaint = complaintService.submitComplaint(
-                student.getUserId(),
-                category,
-                subcategory,
-                description
-            );
+            Complaint complaint = complaintService.submitComplaint(student.getUserId(), category, subcategory, description, location);
 
             System.out.println("\nComplaint submitted successfully!");
             System.out.println("Your Complaint ID: " + complaint.getComplaintId());
@@ -142,6 +141,7 @@ public class Main {
                     System.out.println("Category: " + c.getComplaintCategory());
                     System.out.println("Subcategory: " + c.getSubcategory().getDisplayName());
                     System.out.println("Description: " + c.getDescription());
+                    System.out.println("Location: " + c.getLocation());
                     System.out.println("Status: " + c.getComplaintStatus());
                     System.out.println("-----------------------------");
                     }
@@ -185,7 +185,31 @@ public class Main {
                 break;
             }
 
-            case 5:
+            case 5: {
+                System.out.print("Enter your current password: ");
+                String oldPassword = sc.nextLine();
+
+                System.out.print("Enter your new password: ");
+                String newPassword = sc.nextLine();
+
+                try{
+                    boolean passwordReset = userService.resetPassword(newPassword, student.getUserId(), oldPassword);
+
+                if(passwordReset){
+                    System.out.println("Password changed successfully!");
+                }
+                else{
+                    System.out.println("Current Password Invalid!");
+                }
+            }
+            catch(IllegalArgumentException e){
+                System.out.println(e.getMessage());
+            }
+
+                break;
+            }
+
+            case 6:
                 System.out.println("Logging out...");
                 break;
 
@@ -194,7 +218,7 @@ public class Main {
         }
             
         } 
-        while (choice!=5);
+        while (choice!=6);
         
     }
 
@@ -232,6 +256,7 @@ public class Main {
                     System.out.println("Category: " + c.getComplaintCategory());
                     System.out.println("Subcategory: " + c.getSubcategory().getDisplayName());
                     System.out.println("Description: " + c.getDescription());
+                    System.out.println("Location: " + c.getLocation());
                     System.out.println("Status: " + c.getComplaintStatus());
                     System.out.println("Assigned Authority ID: " + c.getAuthorityId());
 
@@ -353,6 +378,7 @@ public class Main {
                             System.out.println("Category: " + c.getComplaintCategory());
                             System.out.println("Subcategory: " + c.getSubcategory().getDisplayName());
                             System.out.println("Description: " + c.getDescription());
+                            System.out.println("Location: " + c.getLocation());
                             System.out.println("Status: " + c.getComplaintStatus());
                             System.out.println("-----------------------------------");
                         }
@@ -389,6 +415,10 @@ public class Main {
                             break;
                     }
 
+                    if(newStatus == null){
+                        break;
+                    }
+
                     Complaint complaint = complaintService.getComplaintById(complaintId);
 
                     if(complaint != null){
@@ -400,6 +430,9 @@ public class Main {
                         catch(ComplaintNotFoundException | UnauthorizedComplaintAccessException | InvalidComplaintStatusException e){
                             System.out.println(e.getMessage());
                         }
+                    }
+                    else{
+                        System.out.println("Complaint not found!");
                     }
                     
                     break;
@@ -430,7 +463,7 @@ public class Main {
         int choice;
 
         do{
-            System.out.println("\n==========NESTFIX==========");
+            System.out.println("\n==========RESOLVE360==========");
             System.out.println("1. Register as Student");
             System.out.println("2. Login");
             System.out.println("3. Exit");
@@ -482,7 +515,7 @@ public class Main {
                         System.out.println("Role: " + loggedIn.getRole());
 
                         if(loggedIn instanceof Student){
-                            studentDashboard((Student) loggedIn, sc, complaintService);
+                            studentDashboard((Student) loggedIn, sc, complaintService, userService);
                         }
                         else if(loggedIn instanceof Admin){
                             adminDashboard((Admin) loggedIn, sc, complaintService, userService);
@@ -497,7 +530,7 @@ public class Main {
                     break;
                 }
                 case 3:
-                    System.out.println("Thankyou for using NESTFIX");
+                    System.out.println("Thankyou for using RESOLVE360!");
                     break;
                 default:
                     System.out.println("Wrong Choice. Try Again");
