@@ -3,6 +3,7 @@ import model.Complaint;
 import model.ComplaintCategory;
 import model.ComplaintStatus;
 import model.ComplaintSubcategory;
+import utils.ComplaintLogger;
 import model.Authority;
 import java.util.ArrayList;
 
@@ -89,6 +90,8 @@ public class ComplaintServiceImpl implements ComplaintService{
             ps.setString(8, complaint.getLocation());
             
             ps.executeUpdate();
+
+            ComplaintLogger.logComplaintAsync(complaintId, studentId);
             return complaint;
             }
 

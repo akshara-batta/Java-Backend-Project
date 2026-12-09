@@ -1,5 +1,6 @@
 import model.*;
 import service.*;
+import utils.ComplaintLogger;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -537,6 +538,8 @@ public class Main {
             }
         }
         while(choice!=3);
+
+        ComplaintLogger.shutdownLogger();
 
         /*COMPLAINT SERVICE!
         
