@@ -3,3 +3,4 @@ bin/
 out/
 .vscode/
 .idea/
+complaint_activity.log
